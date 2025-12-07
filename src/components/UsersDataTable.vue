@@ -10,10 +10,12 @@
                 </div>
             </div>
         </div>
-        <div class="datatable-users">
-            <div v-if="loading">Загрузка данных...</div>
-            <div v-else-if="users.length === 0">Нет данных, соответствующих параметрам фильтрации</div>
-            <table v-else class="users-table">
+
+        <div v-if="loading">Загрузка данных...</div>
+        <div v-else-if="filteredUsers.length === 0">Нет данных, соответствующих параметрам фильтрации</div>
+
+        <div v-else class="datatable-users">
+            <table class="users-table">
                 <thead class="users-table__header">
                     <tr class="users-table__header-row">
                         <th class="users-table__header-cell">Имя</th>
@@ -23,7 +25,7 @@
                     </tr>
                 </thead>
                 <tbody class="users-table__content">
-                    <tr v-for="user in users" class="users-table__row">
+                    <tr v-for="user in filteredUsers" class="users-table__row">
                         <td class="users-table__cell">{{ user.firstName }}</td>
                         <td class="users-table__cell">{{ user.lastName }}</td>
                         <td class="users-table__cell">{{ user.age }}</td>
@@ -46,11 +48,11 @@ const ageFilter = ref(18);
 const pluralizeYear = (years) => {
     const lastDigit = years % 10;
     const lastTwoDigits = years % 100;
-    
+
     if (lastTwoDigits >= 11 && lastTwoDigits <= 14) {
         return 'лет';
     }
-    
+
     if (lastDigit === 1) {
         return 'года';
     } else if (lastDigit >= 2 && lastDigit <= 4) {
@@ -58,7 +60,11 @@ const pluralizeYear = (years) => {
     } else {
         return 'лет';
     }
-}
+};
+
+const filteredUsers = computed(() => {
+    return [...users.value].filter(user => user.age >= ageFilter.value);
+});
 
 onMounted(() => {
     users.value = usersMockData;
