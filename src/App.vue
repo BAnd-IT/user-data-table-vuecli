@@ -1,8 +1,12 @@
 <template>
-  <p>Initial</p>
+  <div class="app">
+    <UsersDataTable />
+  </div>
 </template>
 
-<script setup></script>
+<script setup>
+import UsersDataTable from '@/components/UsersDataTable.vue';
+</script>
 
 <style lang="scss">
 * {
@@ -13,5 +17,10 @@
 
 body {
   font-family: 'Inter', sans-serif;
+  color: #616161;
+}
+
+.app  {
+  padding: 16px;
 }
 </style>
