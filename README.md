@@ -1,4 +1,4 @@
-# user-data-table-vuecli
+# users-data-table-vue
 
 ## Project Setup
 

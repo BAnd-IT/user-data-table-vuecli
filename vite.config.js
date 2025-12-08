@@ -7,7 +7,7 @@ import vueDevTools from 'vite-plugin-vue-devtools'
 // https://vite.dev/config/
 export default defineConfig({
   base: process.env.NODE_ENV === 'production'
-    ? '/user-data-table-vuecli/'
+    ? '/users-data-table-vue/'
     : '/',
   server: {
     port: 3000
