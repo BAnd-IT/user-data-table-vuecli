@@ -6,15 +6,10 @@ import vueDevTools from "vite-plugin-vue-devtools";
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: "/users-data-table-vue/",
-  build: {
-    outDir: "dist",
-    emptyOutDir: true,
-    sourcemap: false,
-  },
   server: {
     port: 3000,
   },
+  base: process.env.NODE_ENV === 'production' ? '/users-data-table-vue/' : '/',
   plugins: [vue(), vueDevTools()],
   resolve: {
     alias: {
