@@ -11,24 +11,89 @@
             </div>
         </div>
 
-
         <div v-if="loading" class="datatable-info">Загрузка данных...</div>
-        <div v-else-if="filteredUsers.length === 0" class="datatable-info">Нет данных, соответствующих параметрам фильтрации</div>
-
+        <div v-else-if="filteredAndSortedUsers.length === 0" class="datatable-info">Нет данных, соответствующих
+            параметрам фильтрации</div>
 
         <div v-else class="datatable-users">
             <table class="users-table">
                 <thead class="users-table__header">
                     <tr class="users-table__header-row">
-                        <th class="users-table__header-cell users-table__header-cell--photo">Фото</th>
-                        <th class="users-table__header-cell">Имя</th>
-                        <th class="users-table__header-cell">Фамилия</th>
-                        <th class="users-table__header-cell">Возраст</th>
+                        <th class="users-table__header-cell users-table__header-cell--unsortable">Фото</th>
+                        <th class="users-table__header-cell" @click="sortBy('firstName')">
+                            <div class="sortable-header">
+                                <span>Имя</span>
+                                <div class="sort-indicator">
+                                    <svg v-if="sortColumn === 'firstName' && sortDirection === 'asc'"
+                                        xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                                        <title>sort-ascending</title>
+                                        <path
+                                            d="M19 17H22L18 21L14 17H17V3H19M2 17H12V19H2M6 5V7H2V5M2 11H9V13H2V11Z" />
+                                    </svg>
+                                    <svg v-else-if="sortColumn === 'firstName' && sortDirection === 'desc'"
+                                        xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                                        <title>sort-descending</title>
+                                        <path d="M19 7H22L18 3L14 7H17V21H19M2 17H12V19H2M6 5V7H2V5M2 11H9V13H2V11Z" />
+                                    </svg>
+                                    <svg v-else xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#bebebe">
+                                        <title>sort</title>
+                                        <path
+                                            d="M18 21L14 17H17V7H14L18 3L22 7H19V17H22M2 19V17H12V19M2 13V11H9V13M2 7V5H6V7H2Z" />
+                                    </svg>
+                                </div>
+                            </div>
+                        </th>
+                        <th class="users-table__header-cell" @click="sortBy('lastName')">
+                            <div class="sortable-header">
+                                <span>Фамилия</span>
+                                <div class="sort-indicator">
+                                    <svg v-if="sortColumn === 'lastName' && sortDirection === 'asc'"
+                                        xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                                        <title>sort-ascending</title>
+                                        <path
+                                            d="M19 17H22L18 21L14 17H17V3H19M2 17H12V19H2M6 5V7H2V5M2 11H9V13H2V11Z" />
+                                    </svg>
+                                    <svg v-else-if="sortColumn === 'lastName' && sortDirection === 'desc'"
+                                        xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                                        <title>sort-descending</title>
+                                        <path d="M19 7H22L18 3L14 7H17V21H19M2 17H12V19H2M6 5V7H2V5M2 11H9V13H2V11Z" />
+                                    </svg>
+                                    <svg v-else xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#bebebe">
+                                        <title>sort</title>
+                                        <path
+                                            d="M18 21L14 17H17V7H14L18 3L22 7H19V17H22M2 19V17H12V19M2 13V11H9V13M2 7V5H6V7H2Z" />
+                                    </svg>
+                                </div>
+                            </div>
+                        </th>
+                        <th class="users-table__header-cell" @click="sortBy('age')">
+                            <div class="sortable-header">
+                                <span>Возраст</span>
+                                <div class="sort-indicator">
+                                    <svg v-if="sortColumn === 'age' && sortDirection === 'asc'"
+                                        xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                                        <title>sort-ascending</title>
+                                        <path
+                                            d="M19 17H22L18 21L14 17H17V3H19M2 17H12V19H2M6 5V7H2V5M2 11H9V13H2V11Z" />
+                                    </svg>
+                                    <svg v-else-if="sortColumn === 'age' && sortDirection === 'desc'"
+                                        xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                                        <title>sort-descending</title>
+                                        <path d="M19 7H22L18 3L14 7H17V21H19M2 17H12V19H2M6 5V7H2V5M2 11H9V13H2V11Z" />
+                                    </svg>
+                                    <svg v-else xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#bebebe">
+                                        <title>sort</title>
+                                        <path
+                                            d="M18 21L14 17H17V7H14L18 3L22 7H19V17H22M2 19V17H12V19M2 13V11H9V13M2 7V5H6V7H2Z" />
+                                    </svg>
+                                </div>
+                            </div>
+                        </th>
                         <th class="users-table__header-cell">email</th>
                     </tr>
                 </thead>
                 <tbody class="users-table__content">
-                    <tr v-for="(user, index) in filteredUsers" :key="index" class="users-table__row">
+                    <tr v-for="(user, index) in filteredAndSortedUsers" :key="index" class="users-table__row">
                         <td class="users-table__cell users-table__cell--avatar">
                             <div class="user-avatar"
                                 :style="{ 'backgroundColor': getAvatarColor(user.firstName, user.lastName) }">
@@ -157,6 +222,10 @@ const loading = ref(true);
 const ageFilter = ref(18);
 const imageLoading = ref({});
 
+// Сортировка
+const sortColumn = ref(null);
+const sortDirection = ref('asc'); // 'asc', 'desc', или null для сброса
+
 // Диалог
 const isPhotoDialogOpen = ref(false);
 const selectedUserId = ref(null);
@@ -184,6 +253,35 @@ const canSave = computed(() => {
     } else {
         return !!photoUrl.value && !urlError.value && !previewError.value;
     }
+});
+
+const filteredUsers = computed(() => {
+    return [...users.value].filter(user => user.age >= ageFilter.value);
+});
+
+const filteredAndSortedUsers = computed(() => {
+    let result = [...filteredUsers.value];
+
+    if (sortColumn.value && sortDirection.value) {
+        result.sort((a, b) => {
+            const aValue = a[sortColumn.value];
+            const bValue = b[sortColumn.value];
+
+            if (sortColumn.value === 'age') {
+                // Для числового поля возраст
+                return sortDirection.value === 'asc'
+                    ? aValue - bValue
+                    : bValue - aValue;
+            } else {
+                // Для строковых полей
+                if (aValue < bValue) return sortDirection.value === 'asc' ? -1 : 1;
+                if (aValue > bValue) return sortDirection.value === 'asc' ? 1 : -1;
+                return 0;
+            }
+        });
+    }
+
+    return result;
 });
 
 // Вспомогательные функции
@@ -230,6 +328,24 @@ const formatFileSize = (bytes) => {
     const sizes = ['Bytes', 'KB', 'MB', 'GB'];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+};
+
+// Функция сортировки
+const sortBy = (column) => {
+    if (sortColumn.value === column) {
+        // Переключаем направление
+        if (sortDirection.value === 'asc') {
+            sortDirection.value = 'desc';
+        } else if (sortDirection.value === 'desc') {
+            // Сбрасываем сортировку
+            sortColumn.value = null;
+            sortDirection.value = 'asc';
+        }
+    } else {
+        // Устанавливаем новую колонку
+        sortColumn.value = column;
+        sortDirection.value = 'asc';
+    }
 };
 
 // Диалоговые функции
@@ -432,10 +548,6 @@ const loadSavedPhotos = () => {
     }
 };
 
-const filteredUsers = computed(() => {
-    return [...users.value].filter(user => user.age >= ageFilter.value);
-});
-
 onMounted(() => {
     users.value = usersMockData;
     loadSavedPhotos();
@@ -486,6 +598,30 @@ onMounted(() => {
                 &-cell {
                     padding: 12px 16px;
                     font-weight: 600;
+                    cursor: pointer;
+                    user-select: none;
+                    transition: background-color 0.2s;
+
+                    &:not(&--unsortable):hover {
+                        background-color: #f5f5f5;
+                        cursor: default;
+                    }
+
+                    // Стили для сортировки
+                    .sortable-header {
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        gap: 8px;
+                    }
+
+                    .sort-indicator {
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        width: 16px;
+                        height: 16px;
+                    }
                 }
             }
 
